@@ -94,7 +94,13 @@ def r_hook(s, p, accent):
 
 def r_question(s, p, accent, count=None):
     im, d = frame(accent, s.get("tag"), p)
-    y = block(d, 400, s["q"], s.get("size", 96), WHITE, gap=0.2)
+    y0 = 400
+    if s.get("kicker"):
+        f = F(64); t = s["kicker"]; w = d.textlength(t, font=f)
+        d.rounded_rectangle(((W - w) / 2 - 60, 340, (W + w) / 2 + 20, 440), 50, fill=YEL)
+        d.text(((W - w) / 2 - 20, 352), t, font=f, fill=BG)
+        y0 = 500
+    y = block(d, y0, s["q"], s.get("size", 96), WHITE, gap=0.2)
     if s.get("qtype", "ox") == "ox":
         for i, (lab, col) in enumerate([("O", CYAN), ("X", PINK)]):
             x0 = 130 + i * 420
@@ -235,6 +241,34 @@ def write_wav(path, x):
         w.writeframes((x * 32767).astype(np.int16).tobytes())
 
 
+
+# ---------------- voice (sherpa-onnx, mimic3 ko_KO kss) ----------------
+_TTS = None
+def tts_model_dir():
+    d = os.environ.get("TT_TTS_DIR", "/tmp/tts/vits-mimic3-ko_KO-kss_low")
+    if not os.path.exists(d + "/ko_KO-kss_low.onnx"):
+        os.makedirs("/tmp/tts", exist_ok=True)
+        subprocess.run(["bash", "-c", "curl -sSL -o /tmp/tts/ko.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-mimic3-ko_KO-kss_low.tar.bz2 && tar xjf /tmp/tts/ko.tar.bz2 -C /tmp/tts"], check=True)
+    return d
+
+
+def say(text, speed=1.12):
+    global _TTS
+    import sherpa_onnx
+    if _TTS is None:
+        d = tts_model_dir()
+        cfg = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
+            vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=f"{d}/ko_KO-kss_low.onnx", lexicon="",
+                tokens=f"{d}/tokens.txt", data_dir=f"{d}/espeak-ng-data"), num_threads=2))
+        _TTS = sherpa_onnx.OfflineTts(cfg)
+    a = _TTS.generate(text.replace("!", ".").replace("?", "."), sid=0, speed=speed)
+    x = np.array(a.samples, dtype=np.float64)
+    if a.sample_rate != SR:
+        idx = np.arange(0, len(x), a.sample_rate / SR)
+        x = np.interp(idx, np.arange(len(x)), x)
+    peak = np.max(np.abs(x)) or 1
+    return 0.85 * x / peak
+
 # ---------------- build ----------------
 
 def overlay_bar(im, accent, p):
@@ -280,9 +314,17 @@ def build(spec, out):
         elif typ == "balance": segs.append(dict(img=r_balance(s, 0, accent), dur=s["dur"], fx="whoosh", acc=CYAN))
         elif typ == "result": segs.append(dict(img=r_result(s, 0, accent), dur=s["dur"], fx="pop"))
         elif typ == "text": segs.append(dict(img=r_text(s, 0, accent), dur=s["dur"], fx="whoosh"))
+    for g, s in zip(segs, spec["scenes"]):
+        if s.get("say"):
+            g["voice"] = say(s["say"], spec.get("speed", 1.12))
+            need = len(g["voice"]) / SR + 0.25 + (g.get("cd") or 0) * 0
+            if g.get("cd"):
+                need = len(g["voice"]) / SR + 0.2 + g["cd"]
+            g["dur"] = max(g["dur"], round(need, 2))
     total = sum(g["dur"] for g in segs)
     mp4 = f"{out}/{spec['name']}.mp4"
     music = bgm(total, spec.get("bpm", 100), spec.get("seed", 1))
+    voice_track = np.zeros_like(music)
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                              "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                              "-crf", "20", "-pix_fmt", "yuv420p", f"{out}/video.mp4"], stdin=subprocess.PIPE)
@@ -291,6 +333,8 @@ def build(spec, out):
         nf = int(round((t + g["dur"]) * FPS)) - int(round(t * FPS))
         st = t
         e = sfx(g["fx"]); i = int(st * SR); music[i:i + len(e)] += e[: len(music) - i]
+        if g.get("voice") is not None:
+            v = g["voice"]; i = int((st + 0.08) * SR); voice_track[i:i + len(v)] += v[: len(voice_track) - i]
         if g.get("cd"):
             q_end = st + g["dur"] - g["cd"]
             for k in range(3):
@@ -309,6 +353,8 @@ def build(spec, out):
         t += g["dur"]
         if gi == 0: g["img"].save(f"{out}/cover.png")
     proc.stdin.close(); proc.wait()
+    if np.any(voice_track):
+        music = music * spec.get("music_gain", 0.45) + voice_track
     write_wav(f"{out}/audio.wav", music * 0.9)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{out}/video.mp4", "-i", f"{out}/audio.wav",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", mp4], check=True)
