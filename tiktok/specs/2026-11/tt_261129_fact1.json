@@ -1,0 +1,119 @@
+{
+ "name": "tt_261129_fact1",
+ "accent": "lime",
+ "bpm": 112,
+ "seed": 94,
+ "scenes": [
+  {
+   "type": "hook",
+   "dur": 2.2,
+   "tag": "1분 상식",
+   "title": "양파 썰면\n왜 눈물이 날까?",
+   "size": 110,
+   "pill": "보너스 5개까지"
+  },
+  {
+   "type": "text",
+   "tag": "1 / 8",
+   "body": "양파 세포가\n터지면서\n속에 있던 성분이\n섞여요",
+   "dur": 4.4,
+   "kicker": "칼에 잘리는 순간"
+  },
+  {
+   "type": "text",
+   "tag": "2 / 8",
+   "body": "세포 안의 효소가\n황 성분과 만나\n화학 반응을\n일으켜요",
+   "dur": 4.4
+  },
+  {
+   "type": "text",
+   "tag": "3 / 8",
+   "body": "그 결과\n눈물을 부르는\n'최루 성분'\n가스가 생겨요",
+   "dur": 4.4,
+   "kicker": "범인 등장",
+   "kicker_color": "pink"
+  },
+  {
+   "type": "text",
+   "tag": "4 / 8",
+   "body": "이 가스가\n공기 중으로\n날아올라\n눈에 닿아요",
+   "dur": 4.2
+  },
+  {
+   "type": "text",
+   "tag": "5 / 8",
+   "body": "눈 표면 신경이\n자극을 느끼면\n뇌에 신호를\n보내요",
+   "dur": 4.2
+  },
+  {
+   "type": "text",
+   "tag": "6 / 8",
+   "body": "눈이 자극을\n씻어내려고\n눈물을 쏟아요",
+   "dur": 4.4,
+   "kicker": "눈의 방어",
+   "hl": "그래서 눈물이 나요"
+  },
+  {
+   "type": "text",
+   "tag": "7 / 8",
+   "body": "양파를 차갑게\n해서 썰면\n반응이 느려져\n가스가 줄어요",
+   "dur": 4.4,
+   "kicker": "덜 우는 법 ①"
+  },
+  {
+   "type": "text",
+   "tag": "8 / 8",
+   "body": "잘 드는 칼로\n썰면 세포가\n덜 터져서\n가스도 적어요",
+   "dur": 4.4,
+   "kicker": "덜 우는 법 ②"
+  },
+  {
+   "type": "text",
+   "tag": "보너스 1",
+   "body": "마늘엔\n눈물 가스를 만드는\n효소가 없어요\n그래서 안 울어요",
+   "dur": 4.4,
+   "kicker": "마늘은 왜 괜찮아?",
+   "kicker_color": "yel"
+  },
+  {
+   "type": "text",
+   "tag": "보너스 2",
+   "body": "열을 받으면\n효소가 망가져\n매운 기운이 줄고\n단맛이 살아나요",
+   "dur": 4.4,
+   "kicker": "익히면 달다?",
+   "kicker_color": "yel"
+  },
+  {
+   "type": "text",
+   "tag": "보너스 3",
+   "body": "물안경을 쓰면\n가스가 눈에\n직접 닿지 않아\n눈물이 덜 나요",
+   "dur": 4.2,
+   "kicker": "물안경 효과",
+   "kicker_color": "yel"
+  },
+  {
+   "type": "text",
+   "tag": "보너스 4",
+   "body": "환풍기를 켜면\n가스가\n눈까지 오기 전에\n날아가요",
+   "dur": 4.2,
+   "kicker": "바람도 도움",
+   "kicker_color": "yel"
+  },
+  {
+   "type": "text",
+   "tag": "보너스 5",
+   "body": "효소를 줄인\n'안 매운 양파'도\n품종 개발로\n나와 있대요",
+   "dur": 4.2,
+   "kicker": "눈물 없는 양파?",
+   "kicker_color": "yel"
+  },
+  {
+   "type": "hook",
+   "dur": 3.2,
+   "tag": "다음 편",
+   "title": "다음 궁금증은\n댓글로 신청!",
+   "size": 104,
+   "pill": "팔로우하고 매일 1분 상식"
+  }
+ ]
+}
