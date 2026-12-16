@@ -47,7 +47,8 @@ def ding(amp=0.16):
 def add(buf, x, at):
     i = int(at*SR); j = min(len(buf), i+len(x)); buf[i:j] += x[:j-i]
 
-def make(total, bpm, prog, changes, end_ding, out, bright=False):
+def make(total, bpm, prog, changes, end_ding, out, bright=False, kick_amp=0.32, end_fade=1.2):
+    # v2(2026-12-16): kick_amp=0.16, end_fade=0.25 권장 + 최종 믹스 ffmpeg loudnorm=I=-14:TP=-1.5:LRA=7
     buf = np.zeros(int(total*SR)+SR)
     beat = 60/bpm; bar = beat*4
     t = 0; k = 0
@@ -58,7 +59,7 @@ def make(total, bpm, prog, changes, end_ding, out, bright=False):
         for m in chord: add(buf, note(hz(m), bar+0.3, 0.035), t)
         add(buf, note(hz(root-12), bar, 0.07, 0.02, 0.3), t)
         for b in range(4):
-            add(buf, kick(0.32 if b in (0, 2) else 0.0), t+b*beat)
+            add(buf, kick(kick_amp if b in (0, 2) else 0.0), t+b*beat)
             add(buf, hat(), t+b*beat+beat/2)
             if bright: add(buf, note(hz(chord[(b+k) % 4]+12), beat, 0.03, 0.005, 0.2, "pluck"), t+b*beat)
         t += bar; k += 1
@@ -66,7 +67,7 @@ def make(total, bpm, prog, changes, end_ding, out, bright=False):
     for c in changes: add(buf, whoosh(), max(0, c-0.25))
     add(buf, ding(), end_ding)
     buf = buf[:int(total*SR)]
-    fade = int(1.2*SR); buf[-fade:] *= np.linspace(1, 0, fade)
+    fade = int(end_fade*SR); buf[-fade:] *= np.linspace(1, 0, fade)
     buf[:int(0.05*SR)] *= np.linspace(0, 1, int(0.05*SR))
     buf = buf / np.max(np.abs(buf)) * 0.85
     wavfile.write(out, SR, (buf*32767).astype(np.int16))
