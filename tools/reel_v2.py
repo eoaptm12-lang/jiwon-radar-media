@@ -5,7 +5,9 @@
 - 장면 구성(이슈): ① 후킹(대상+숫자) ② 지금→바뀌면 + 상단 상태 띠 ③ "우리 집 해당될까?" 체크 2~3개
   ④ 내 돈 얼마(큰 숫자 팝) ⑤ 오늘 할 일 2가지 ⑥ 구독 + "그래서 우리 집은? → 처음부터"(루프)
 - 장면마다 새 숫자 하나. 첫 장면 숫자·날짜를 다시 크게 쓰지 않는다. '바뀔 수 있어요' 등 주의 문구는 캡션으로.
-- 장면 안 요소는 약 1초 간격으로 하나씩 등장('up'), 핵심 숫자는 'pop'. 애니메이션 0.4초.
+- 첫 장면(①)은 0초 첫 프레임부터 모든 글이 한꺼번에 보인다(등장 애니메이션 없음, 2026-12-16 사용자 결정:
+  릴스 썸네일·첫 화면이 완성된 장면이어야 함). render()가 첫 장면의 t0·anim을 자동으로 0·'none'으로 바꾼다.
+- 둘째 장면부터는 요소가 약 1초 간격으로 하나씩 등장('up'), 핵심 숫자는 'pop'. 애니메이션 0.4초.
 - 장면당 글 25자 안팎(작은 보조 글 제외), 본문 글자 46px 이상.
 - 배경음: bgm.py make(..., kick_amp=0.16, end_fade=0.25), 템포 88, 전환음은 각 장면 시작, 최종 믹스 loudnorm I=-14.
 
@@ -70,6 +72,7 @@ def render(S, out, frames_dir=None):
     p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
     cuts=[];T=0
     for i,(dur,sc) in enumerate(S):
+        if i==0: sc=[(img,x,y,0,'none') for img,x,y,_t0,_a in sc]  # 첫 장면은 처음부터 전부 보이게
         n=round(dur*FPS)
         for k in range(n):
             fr=frame(sc,k/FPS); p.stdin.write(fr.tobytes())
